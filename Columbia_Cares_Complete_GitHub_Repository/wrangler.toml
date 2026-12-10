@@ -1,0 +1,10 @@
+name = "columbia-cares"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-12-09"
+
+# After creating the D1 database, replace the placeholder with its database ID.
+[[d1_databases]]
+binding = "DB"
+database_name = "columbia-cares-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
