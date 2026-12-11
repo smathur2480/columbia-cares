@@ -1,74 +1,65 @@
-# Columbia Cares — GitHub + Cloudflare Pages
+# Columbia Cares — Monorepo for the community websites
 
-A static community resource guide with a Cloudflare Pages Functions API and a Cloudflare D1 moderation queue. The public site can use the free `*.pages.dev` address; a custom domain is optional.
+This repository keeps the Columbia Cares volunteering website, First Steps assistance website, and administrator portal in one GitHub repository.
 
-## What is included
+## Repository layout
 
-- `public/`: public website and confirmation page.
-- `public/admin/`: private-by-token submission review portal.
-- `functions/api/submissions.js`: validates and stores public submissions as pending.
-- `functions/api/admin/`: token-protected review endpoints.
-- `functions/api/organizations.js`: returns approved new organization listings to the public directory.
-- `migrations/0001_create_submissions.sql`: D1 schema.
-- `wrangler.toml`: Cloudflare Pages and D1 configuration template.
+- `public/` — Columbia Cares public volunteering, donation, and community directory website.
+- `public/admin/` — administrator review portal for submissions. It is a separate folder/path, protected by the admin API token; it is not a third public-facing website.
+- `first-steps/public/` — First Steps website for people experiencing homelessness or housing instability.
+- `functions/` — Cloudflare Pages Functions for submissions, approved organization listings, and administrator review.
+- `migrations/` — Cloudflare D1 database schema.
+- Your existing root `wrangler.toml` — keep the version already in GitHub because it contains your real D1 database ID.
 
-**Important publishing behavior:** approving a submission whose type is “New organization listing” makes it appear in the public Organizations directory. Other types (updates, donation needs, volunteer opportunities, research links, corrections/removals) are marked reviewed but require an administrator to manually update the relevant website content. The dashboard explains this before review.
+## Cloudflare deployment setup
 
-## 1. Put the project in GitHub
+### 1. Existing Columbia Cares project
 
-1. Create a GitHub account if needed, then create a new **public** or **private** repository named `columbia-cares`. A private repository is fine for Cloudflare Pages Git integration.
-2. Upload the **contents** of this project folder (the `public`, `functions`, and `migrations` folders plus `wrangler.toml`, `README.md`, and `.gitignore`) to the repository root. Do not upload `.dev.vars` or any real secret.
-3. Commit the files to the `main` branch.
+Keep the existing Cloudflare Pages project connected to this repository and the `main` branch. Use:
 
-## 2. Create the Cloudflare Pages site
+- Framework preset: None
+- Build command: blank
+- Build output directory: `public`
+- Root directory: repository root (blank / `.`)
 
-1. Create/sign in to a Cloudflare account.
-2. In **Workers & Pages**, create a Pages project and connect the GitHub repository.
-3. Select the `main` production branch. Set the framework preset to **None**. Set the build command to blank / no build command and the build output directory to `public`.
-4. Deploy. Cloudflare will publish the static site and discover the root-level `functions/` directory. The initial site will have a `*.pages.dev` address.
-5. Each push to `main` will trigger a production deployment; branch previews can be used for testing.
+This deploys the volunteering website at `/` and its administrator portal at `/admin/`. The root `functions/` directory supplies its API routes. Keep the existing D1 binding named `DB` and the secret `ADMIN_TOKEN` configured in this Pages project. Keep the existing root `wrangler.toml` already in your GitHub repository. It should contain your real D1 database UUID; do not replace it with a placeholder or the example file from an older package.
 
-## 3. Create the D1 database
+### 2. First Steps project
 
-From Cloudflare's dashboard, open **Workers & Pages → D1 SQL Database** and create a database named `columbia-cares-db`. Or use Wrangler: `npx wrangler d1 create columbia-cares-db`.
+Create a second Cloudflare Pages project connected to the same GitHub repository. Use:
 
-Copy the database ID into `wrangler.toml`, replacing `REPLACE_WITH_YOUR_D1_DATABASE_ID`. Commit that change. In the Pages project settings, ensure the D1 binding is available to the Pages Functions with variable name **DB** and database **columbia-cares-db**. If you manage bindings in the dashboard instead of Wrangler, keep the same binding name.
+- Project name: `first-steps-columbia`
+- Production branch: `main`
+- Framework preset: None
+- Build command: blank
+- Root directory: `first-steps`
+- Build output directory: `public`
 
-Apply the schema from the project root:
+The `first-steps/wrangler.toml` file sets its output directory relative to that folder. If Cloudflare still reports an output path outside the repository, check the project's Root directory and Wrangler configuration-file path; do not use `../public`.
 
-```bash
-npx wrangler d1 execute columbia-cares-db --remote --file=migrations/0001_create_submissions.sql
-```
+### 3. Keep the sites connected
 
-You can also run the SQL in `migrations/0001_create_submissions.sql` in the D1 console.
+The Columbia Cares homepage includes a visible “Find help now” link to the First Steps site. After First Steps deploys, confirm its actual `pages.dev` URL. If Cloudflare assigned a different URL, replace `https://first-steps-columbia.pages.dev/` in `public/index.html` and commit the change.
 
-## 4. Set the administrator secret
+## Important admin and database notes
 
-Generate a long random token (at least 32 random bytes). Do not put it in GitHub, the HTML, or this README. In the Cloudflare Pages project, open **Settings → Variables and Secrets → Add** and add a secret named `ADMIN_TOKEN` with the token as its value. Redeploy if Cloudflare requests it. For local development, copy `.dev.vars.example` to `.dev.vars` and use a separate local token. `.dev.vars` is ignored by Git.
+- The administrator portal is at `/admin/` on the Columbia Cares Pages project. It is not made private just because it is in a folder. Keep the `ADMIN_TOKEN` secret configured in Cloudflare and add a Cloudflare Access policy for `/admin/*` and `/api/admin/*` where available.
+- Do not commit `.dev.vars` or any real secrets. `.dev.vars.example` is a template only.
+- The D1 database must be bound to the Columbia Cares Pages project with binding name `DB`.
+- Preserve the root `wrangler.toml` already in your GitHub repository; it must contain the actual D1 database ID from your existing Cloudflare database. This update package intentionally does not include a replacement root config file.
+- The admin API uses the same backend as the Columbia Cares suggestion form. New submissions remain pending until reviewed.
 
-The review portal is at `/admin/`. Enter the secret to load pending submissions. The token is kept in the browser's session storage until that tab/session ends. Add a Cloudflare Access policy for `/admin/*` and `/api/admin/*` as an additional layer if available on your account. The API also requires the `ADMIN_TOKEN` bearer secret.
+## How to update with AI
 
-## 5. Protect the public submission endpoint
+Ask the AI to edit only the relevant file(s), preserving the rest of the repository:
 
-The API includes required-field checks, size limits, HTTPS-only website links, a honeypot field, and no public read access to pending submissions. Before announcing the form publicly, add a Cloudflare WAF/rate-limiting rule for `POST /api/submissions` (for example, a modest per-IP limit) and test it. Do not collect client names, case notes, health information, or other sensitive personal information. Set a retention policy for rejected submissions and delete them when no longer needed.
+- Columbia Cares public site: `public/index.html`
+- First Steps site: `first-steps/public/index.html`
+- Admin portal: `public/admin/index.html`
+- API/backend: files under `functions/`
 
-## 6. Test before launch
+Upload the changed files to their existing paths in GitHub and commit to `main`. Cloudflare will automatically redeploy the connected project(s). A change under `first-steps/` triggers the First Steps deployment; a change under `public/` or `functions/` affects the Columbia Cares project.
 
-1. Open the `pages.dev` site and submit a test “New organization listing” using a test email and non-sensitive details.
-2. Confirm it appears at `/admin/` and cannot be viewed from a public API request.
-3. Approve it and confirm it appears in the public Organizations directory.
-4. Submit a test update and verify it is not automatically published; manually incorporate the verified change if appropriate.
-5. Test rejection, invalid email, missing required fields, and the honeypot.
-6. Check mobile layout and all external links.
+## Before public launch
 
-## Security and maintenance notes
-
-- The administrator token is a shared-secret MVP, not a full multi-user identity system. Restrict access to the admin path with Cloudflare Access and rotate the token if it is exposed. For multiple administrators, use an identity-based authentication flow before launch.
-- The current API does not email administrators; check `/admin/` periodically. Email alerts can be added later through a trusted email provider.
-- Approved new listings are rendered with HTML escaping and are limited to reviewed entries. Verify organization information, eligibility, addresses, hours, donation policies, and volunteer requirements before approval.
-- The site is an information guide, not an emergency referral or intake service.
-- Keep a backup/export of D1 submissions and review the queue regularly.
-
-## Local preview
-
-Static preview: open `public/index.html`. To test Pages Functions and D1 locally, install Node.js and Wrangler, configure a local D1 database and `.dev.vars`, then run `npx wrangler pages dev public`.
+Verify all provider contact information, service availability, eligibility, addresses, hours, and volunteer requirements directly with each organization. First Steps is an information guide, not an intake service or guarantee of shelter availability. Call providers before traveling. Do not publish confidential shelter locations or collect sensitive client information.
