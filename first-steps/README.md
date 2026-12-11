@@ -15,5 +15,5 @@ This is the public-facing help guide for people experiencing homelessness or hou
 - This site is a navigation aid, not an intake service or guarantee of a bed, meal, appointment, or benefit. Call before traveling.
 - Provider hours, eligibility, phone numbers, locations, and referral processes can change. Verify every listing with the provider before public launch.
 - Confidential shelter locations (including Toby's Place) must not be published.
-- This version uses a searchable directory and Google Maps search links. It does not store visitor searches or personal information.
+- This version uses a searchable directory, Google Maps search links on each card, and an embedded Google My Map (collected resources map, `mid=1D_Wa3DEF2gyWYMurneSzpboD3az005Q`) in the Map section. It does not store visitor searches or personal information. Confidential shelter locations are not shown on the map.
 - Emergency danger: 911. South Carolina service referrals: 211. Veterans homeless support: 877-424-3838.
