@@ -8,7 +8,7 @@ This is the public-facing help guide for people experiencing homelessness or hou
 2. In Cloudflare, open **Workers & Pages → Create application → Pages → Connect to Git** and select the same GitHub repository.
 3. Name the new project `first-steps-columbia`. Set production branch to `main`, framework preset to **None**, build command blank, and **Root directory** to `first-steps`. Set build output directory to `public`.
 4. Deploy. The second website will receive its own `*.pages.dev` address.
-5. After deployment, update the `https://first-steps-columbia.pages.dev/` link in the Columbia Cares navigation/footer if Cloudflare assigns a different project URL.
+5. After deployment, update the `https://first-steps-ebd.pages.dev/` link in the Columbia Cares navigation/footer if Cloudflare assigns a different project URL.
 
 ## Important content notes
 

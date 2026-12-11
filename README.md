@@ -39,7 +39,7 @@ The `first-steps/wrangler.toml` file sets its output directory relative to that 
 
 ### 3. Keep the sites connected
 
-The Columbia Cares homepage includes a visible “Find help now” link to the First Steps site. After First Steps deploys, confirm its actual `pages.dev` URL. If Cloudflare assigned a different URL, replace `https://first-steps-columbia.pages.dev/` in `public/index.html` and commit the change.
+The Columbia Cares homepage includes a visible “Find help now” link to the First Steps site. After First Steps deploys, confirm its actual `pages.dev` URL. If Cloudflare assigned a different URL, replace `https://first-steps-ebd.pages.dev/` in `public/index.html` and commit the change.
 
 ## Important admin and database notes
 
